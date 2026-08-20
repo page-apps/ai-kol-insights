@@ -62,10 +62,13 @@ AI_KOL_DATA_REPO=/absolute/path/to/ai-kol-insights-data
 AI_KOL_TIMEZONE=Australia/Sydney
 AI_KOL_RUN_TIME=06:30
 AI_KOL_MODEL=gpt-5.6-luna
+AI_KOL_CODEX_TIMEOUT_MS=1200000
 ```
 
 The generator refuses to write when `AI_KOL_DATA_REPO` is relative, inside the
 public project, or already contains a digest for the requested date.
+Each Codex pass has a configurable 20-minute ceiling so an unattended run
+cannot wait indefinitely for a model response.
 
 ## Generate and publish
 
