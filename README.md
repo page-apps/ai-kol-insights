@@ -23,6 +23,10 @@ does not contain generated digest titles, summaries, archive entries, source
 URLs or a PAT. The browser cannot choose another repository. Model-generated
 text is rendered as text, not injected HTML.
 
+The reader is an installable PWA with a maskable icon and an offline public
+shell. Its service worker caches only same-origin static assets; GitHub API
+requests, PAT headers and private digest responses are deliberately excluded.
+
 ## Initial roster
 
 The 15-person starter roster is deliberately editable rather than presented as

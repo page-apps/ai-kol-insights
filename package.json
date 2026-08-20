@@ -12,7 +12,7 @@
     "typecheck": "astro check",
     "test": "node --test tests/*.test.mjs",
     "validate:config": "node scripts/validate-roster.mjs",
-    "build": "astro check && astro build && node scripts/validate-build.mjs",
+    "build": "astro check && astro build && node scripts/validate-build.mjs && node scripts/validate-pwa.mjs",
     "check": "pnpm validate:config && pnpm test && pnpm build",
     "generate:daily": "bash scripts/generate-daily.sh",
     "publish:daily": "bash scripts/publish-daily.sh",

@@ -18,6 +18,38 @@ const timeFormatter = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#039;" })[character] ?? character);
 const shortDate = (value: string) => dateFormatter.format(new Date(`${value}T12:00:00Z`));
 
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+let installPrompt: InstallPromptEvent | null = null;
+const installButton = document.querySelector<HTMLButtonElement>("[data-install]");
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event as InstallPromptEvent;
+  installButton?.removeAttribute("hidden");
+});
+installButton?.addEventListener("click", () => {
+  if (!installPrompt) return;
+  void installPrompt.prompt().then(() => installPrompt?.userChoice).finally(() => {
+    installPrompt = null;
+    installButton.setAttribute("hidden", "");
+  });
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installButton?.setAttribute("hidden", "");
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    const appBase = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+    void navigator.serviceWorker.register(`${appBase}service-worker.js`, { scope: appBase })
+      .catch((error) => console.warn("AI Field Notes could not enable offline mode.", error));
+  });
+}
+
 function setStatus(label: string, detail: string, tone: "idle" | "working" | "ready" | "error" = "idle"): void {
   $("[data-status-label]").textContent = label;
   $("[data-status-detail]").textContent = detail;

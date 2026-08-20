@@ -9,14 +9,21 @@ import "../styles/global.css";
     <meta name="viewport" content="width=device-width" />
     <meta name="theme-color" content="#17231d" />
     <meta name="description" content="A private daily briefing drawn from trusted voices across AI." />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Field Notes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <title>AI KOL Insights</title>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="./" aria-label="AI KOL Insights home"><span class="brand-mark" aria-hidden="true">AI</span><span>Field Notes</span></a>
+      <a class="brand" href="./" aria-label="AI Field Notes home"><img class="brand-mark" src="./icons/icon-192.png" width="36" height="36" alt="" /><span>Field Notes</span></a>
       <div class="header-actions">
         <div class="connection" data-status data-tone="idle"><span class="status-dot"></span><span><strong data-status-label>Private reader</strong><small data-status-detail>Connect to load the brief</small></span></div>
+        <button class="button button-ghost" type="button" data-install hidden>Install app</button>
         <button class="button button-ghost" type="button" data-disconnect hidden>Disconnect</button>
         <button class="button button-dark" type="button" data-connect>Connect GitHub</button>
       </div>
