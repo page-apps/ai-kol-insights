@@ -1,0 +1,95 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#17231d" />
+    <meta name="description" content="A private daily briefing drawn from trusted voices across AI." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>AI KOL Insights</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="AI KOL Insights home"><span class="brand-mark" aria-hidden="true">AI</span><span>Field Notes</span></a>
+      <div class="header-actions">
+        <div class="connection" data-status data-tone="idle"><span class="status-dot"></span><span><strong data-status-label>Private reader</strong><small data-status-detail>Connect to load the brief</small></span></div>
+        <button class="button button-ghost" type="button" data-disconnect hidden>Disconnect</button>
+        <button class="button button-dark" type="button" data-connect>Connect GitHub</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="locked" data-locked>
+        <div class="locked-copy">
+          <p class="eyebrow">Private daily intelligence</p>
+          <h1>What the people shaping AI are actually saying.</h1>
+          <p class="lede">One considered briefing across research, product, engineering, policy and sceptical viewpoints—grounded in the original posts, not the engagement cycle.</p>
+          <div class="locked-actions"><button class="button button-accent" type="button" data-connect>Open private reader</button><a href="#method">See how it works</a></div>
+        </div>
+        <aside class="sample-stack" aria-label="Briefing qualities">
+          <div class="sample-card"><span>01</span><div><strong>Source-first</strong><p>Every claim links back to a named person’s original post, essay or talk.</p></div></div>
+          <div class="sample-card"><span>02</span><div><strong>Signal over volume</strong><p>Silence is allowed. The daily job does not invent an insight to fill a quota.</p></div></div>
+          <div class="sample-card"><span>03</span><div><strong>Multiple lenses</strong><p>Builders, researchers, educators and critics stay distinct instead of being blended into consensus.</p></div></div>
+        </aside>
+      </section>
+
+      <section class="method" id="method" data-locked>
+        <p class="eyebrow">The method</p><h2>A small, inspectable intelligence loop.</h2>
+        <div class="method-grid"><article><span>Research</span><p>Luna checks a fixed roster and a strict daily time window, prioritising official blogs and first-party social posts.</p></article><article><span>Synthesise</span><p>It extracts theses, supporting signals, disagreements and concrete things worth watching next.</p></article><article><span>Keep private</span><p>The output is committed to one private repository. This public Pages site receives no generated content.</p></article></div>
+      </section>
+
+      <section class="reader" data-reader hidden>
+        <div class="reader-toolbar">
+          <label><span>Edition</span><select data-date-select aria-label="Choose an edition"></select></label>
+          <button class="button button-ghost" type="button" data-print>Print / save PDF</button>
+        </div>
+
+        <div class="empty-repository" data-empty-repository hidden><p class="eyebrow">Ready for the first run</p><h1>The private repository is connected.</h1><p>Run <code>pnpm generate:daily</code> and <code>pnpm publish:daily</code> from the public project to create the first edition.</p></div>
+
+        <article data-edition hidden>
+          <header class="digest-hero">
+            <p class="eyebrow" data-digest-date></p>
+            <h1 data-digest-title></h1>
+            <p class="digest-dek" data-digest-dek></p>
+            <p class="window" data-window></p>
+            <dl class="metrics"><div><dt>Insights</dt><dd data-insight-count></dd></div><div><dt>Voices</dt><dd data-people-count></dd></div><div><dt>Themes</dt><dd data-theme-count></dd></div></dl>
+          </header>
+
+          <section class="executive"><p class="section-label">Executive read</p><div data-summary></div></section>
+          <section class="themes-section"><div class="section-heading"><p class="section-label">Patterns across the field</p><h2>The day’s through-lines</h2></div><div class="themes" data-themes></div></section>
+
+          <section class="insights-section">
+            <div class="section-heading"><p class="section-label">Original signals</p><h2>What changed in their thinking</h2></div>
+            <div class="filter-bar" data-filter-bar><label class="search"><span class="sr-only">Search insights</span><input type="search" placeholder="Search people, ideas or topics" data-search /></label><label><span class="sr-only">Filter by person</span><select data-person-filter></select></label><span class="filter-count" data-filter-count></span></div>
+            <div class="insights" data-insights></div><p class="no-results" data-empty hidden>No insights match those filters.</p>
+          </section>
+
+          <section class="tensions-section" data-tension-section hidden><div class="section-heading"><p class="section-label">Useful disagreement</p><h2>Where the field does not line up</h2></div><div class="tensions" data-tensions></div></section>
+          <section class="watch-section"><p class="section-label">Next checks</p><h2>What to watch</h2><ol data-watch></ol></section>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer"><p>AI Field Notes</p><p>Generated with Luna · verified against primary sources · stored in your private GitHub repository</p></footer>
+
+    <dialog class="connect-dialog" data-connect-dialog>
+      <div class="dialog-title"><div><p class="eyebrow">Owner access</p><h2>Open your private reader</h2></div><button type="button" data-dialog-close aria-label="Close connection dialog">×</button></div>
+      <p>Use a fine-grained, expiring PAT limited to <code>page-apps/ai-kol-insights-data</code> with <strong>Contents: read</strong>. It is sent only to GitHub’s API.</p>
+      <div class="shared-option" data-shared-option hidden><strong>A Page Apps PAT is available</strong><p>Using it registers this app on the shared <code>page-apps.github.io</code> browser origin.</p><button class="button button-accent" type="button" data-use-shared>Use shared Page Apps PAT</button><div class="or"><span>or use a separate token</span></div></div>
+      <form data-token-form>
+        <label class="field"><span>Personal access token</span><div class="token-input"><input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" data-token required /><button type="button" data-token-toggle>Show</button></div></label>
+        <fieldset><legend>Keep this token</legend><label><input type="radio" name="persistence" value="session" checked /> This browser tab <small>Recommended</small></label><label><input type="radio" name="persistence" value="memory" /> Until refresh</label><label><input type="radio" name="persistence" value="local" /> On this device</label></fieldset>
+        <p class="security-note">Persistent browser tokens can be read by malicious same-origin code, browser extensions or an XSS vulnerability. Prefer tab-only access on a trusted personal device.</p>
+        <p class="form-error" data-connect-error role="alert"></p><button class="button button-dark button-wide" type="submit">Verify and open reader</button>
+      </form>
+    </dialog>
+
+    <script>
+      import "../lib/app";
+    </script>
+  </body>
+</html>

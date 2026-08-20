@@ -1,0 +1,28 @@
+{
+  "name": "ai-kol-insights",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.19.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "typecheck": "astro check",
+    "test": "node --test tests/*.test.mjs",
+    "validate:config": "node scripts/validate-roster.mjs",
+    "build": "astro check && astro build && node scripts/validate-build.mjs",
+    "check": "pnpm validate:config && pnpm test && pnpm build",
+    "generate:daily": "bash scripts/generate-daily.sh",
+    "publish:daily": "bash scripts/publish-daily.sh",
+    "run:daily": "bash scripts/run-daily.sh"
+  },
+  "dependencies": {
+    "astro": "^5.14.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.2"
+  }
+}

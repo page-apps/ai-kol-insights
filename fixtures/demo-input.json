@@ -1,0 +1,6 @@
+{
+  "research": [
+    { "kolId": "simon-willison", "title": "A synthetic fixture signal", "summary": "This record exists only to exercise the deterministic fixture path. It is not a claim about Simon Willison or a real publication.", "insight": "The fixture lets validation and publishing tests run without invoking Codex or treating test data as editorial evidence.", "whyItMatters": "It proves the data contract without presenting synthetic content as research.", "signals": ["Synthetic input only"], "confidence": "low", "topics": ["testing", "provenance"], "source": { "url": "https://simonwillison.net/", "title": "Synthetic fixture source — not a publication", "publishedAt": "2026-01-01T12:00:00+11:00", "kind": "other" } }
+  ],
+  "editorial": { "title": "AI KOL Field Notes — fixture", "dek": "Synthetic fixture digest for pipeline tests only.", "executiveSummary": ["No real KOL post or claim is represented in this deterministic test."], "themes": [], "tensions": [], "watchNext": ["Replace the fixture with real primary-source signals before publication."] }
+}

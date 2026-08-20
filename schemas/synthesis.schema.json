@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI KOL editorial synthesis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "dek", "executiveSummary", "themes", "tensions", "watchNext"],
+  "properties": {
+    "title": { "type": "string" },
+    "dek": { "type": "string" },
+    "executiveSummary": { "type": "array", "items": { "type": "string" } },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary", "insightIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "insightIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "tensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "summary", "insightIds"],
+        "properties": {
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "insightIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "watchNext": { "type": "array", "items": { "type": "string" } }
+  }
+}

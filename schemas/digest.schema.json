@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-kol-insights/digest/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "date", "window", "generated", "title", "dek", "executiveSummary", "themes", "insights", "tensions", "watchNext"],
+  "properties": {
+    "schema": { "const": "ai-kol-insights/digest/v1" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "timezone"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "timezone": { "type": "string", "minLength": 1 }
+      }
+    },
+    "generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "at"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "dek": { "type": "string", "minLength": 1 },
+    "executiveSummary": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary", "insightIds"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "insightIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "insights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "personId", "personName", "personRole", "publishedAt", "source", "headline", "summary", "thesis", "whyItMatters", "signals", "topics", "confidence"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "personId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "personName": { "type": "string", "minLength": 1 },
+          "personRole": { "type": "string", "minLength": 1 },
+          "publishedAt": { "type": "string", "format": "date-time" },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "title", "kind"],
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://" },
+              "title": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["blog", "newsletter", "x", "bluesky", "linkedin", "youtube", "paper", "other"] }
+            }
+          },
+          "headline": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "thesis": { "type": "string", "minLength": 1 },
+          "whyItMatters": { "type": "string", "minLength": 1 },
+          "signals": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "topics": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "confidence": { "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
+    "tensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "summary", "insightIds"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "insightIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "watchNext": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI KOL research candidates",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidates"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kolId", "title", "summary", "insight", "whyItMatters", "signals", "confidence", "topics", "source"],
+        "properties": {
+          "kolId": { "type": "string" },
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "insight": { "type": "string" },
+          "whyItMatters": { "type": "string" },
+          "signals": { "type": "array", "items": { "type": "string" } },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "topics": { "type": "array", "items": { "type": "string" } },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "title", "publishedAt", "kind"],
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://" },
+              "title": { "type": "string" },
+              "publishedAt": { "type": "string" },
+              "kind": { "enum": ["blog", "newsletter", "x", "bluesky", "linkedin", "youtube", "paper", "other"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

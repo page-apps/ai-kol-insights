@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI KOL roster",
+  "type": "object",
+  "required": ["schema", "kols"],
+  "properties": {
+    "schema": { "const": "ai-kol-insights/kols/v1" },
+    "updatedAt": { "type": "string", "format": "date" },
+    "kols": { "type": "array", "minItems": 15, "items": { "type": "object", "required": ["id", "name", "role", "lens", "primary"], "properties": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "name": { "type": "string", "minLength": 1 }, "role": { "type": "string", "minLength": 1 }, "lens": { "type": "string", "minLength": 1 }, "primary": { "type": "object", "minProperties": 1 } } } }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "AI KOL Insights",
+  "short_name": "AI Insights",
+  "description": "A private daily briefing drawn from trusted voices across AI.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f0e7",
+  "theme_color": "#17231d",
+  "icons": []
+}
