@@ -80,7 +80,7 @@ cannot wait indefinitely for a model response.
 # Research and write one edition. Every Codex pass uses Luna by default.
 pnpm generate:daily -- --date=YYYY-MM-DD
 
-# Validate, commit only that digest plus its index, rebase and push.
+# Validate, commit the digest, research audit artifact and index, then rebase and push.
 pnpm publish:daily -- --date=YYYY-MM-DD
 
 # Run both for today's configured timezone.
@@ -96,8 +96,12 @@ pnpm generate:daily -- --date=2026-01-02 --fixture=fixtures/demo-input.json --dr
 
 The research pass accepts only named-roster signals with explicit timestamps
 inside the exact rolling 24-hour window and a primary HTTPS source. The
-synthesis pass receives only those validated signals. Missing people are
-omitted; the pipeline never pads the edition with older posts.
+synthesis pass receives one aggregated, validated signal group per active KOL
+and must account for every signal in that group. Missing people are recorded as
+silent in the research coverage report; the pipeline never pads the edition
+with older posts. Each run also saves the exact research prompt and raw
+structured response to `data/research/YYYY-MM-DD.json` in the private data
+repository.
 
 ## Daily cron
 

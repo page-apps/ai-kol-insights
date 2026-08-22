@@ -1,6 +1,49 @@
 {
-  "research": [
-    { "kolId": "simon-willison", "title": "A synthetic fixture signal", "summary": "This record exists only to exercise the deterministic fixture path. It is not a claim about Simon Willison or a real publication.", "insight": "The fixture lets validation and publishing tests run without invoking Codex or treating test data as editorial evidence.", "whyItMatters": "It proves the data contract without presenting synthetic content as research.", "signals": ["Synthetic input only"], "confidence": "low", "topics": ["testing", "provenance"], "source": { "url": "https://simonwillison.net/", "title": "Synthetic fixture source — not a publication", "publishedAt": "2026-01-01T12:00:00+11:00", "kind": "other" } }
-  ],
-  "editorial": { "title": "AI KOL Field Notes — fixture", "dek": "Synthetic fixture digest for pipeline tests only.", "executiveSummary": ["No real KOL post or claim is represented in this deterministic test."], "themes": [], "tensions": [], "watchNext": ["Replace the fixture with real primary-source signals before publication."] }
+  "research": {
+    "coverage": [
+      { "kolId": "andrej-karpathy", "status": "silent", "checkedSources": ["https://x.com/karpathy", "https://karpathy.ai/", "https://github.com/karpathy"] },
+      { "kolId": "simon-willison", "status": "signals", "checkedSources": ["https://simonwillison.net/" ] },
+      { "kolId": "ethan-mollick", "status": "silent", "checkedSources": ["https://x.com/emollick", "https://www.oneusefulthing.org/" ] },
+      { "kolId": "chip-huyen", "status": "silent", "checkedSources": ["https://x.com/chipro", "https://huyenchip.com/", "https://github.com/chiphuyen"] },
+      { "kolId": "lilian-weng", "status": "silent", "checkedSources": ["https://x.com/lilianweng", "https://lilianweng.github.io/", "https://github.com/lilianweng"] },
+      { "kolId": "nathan-lambert", "status": "silent", "checkedSources": ["https://x.com/natolambert", "https://www.interconnects.ai/"] },
+      { "kolId": "sebastian-raschka", "status": "silent", "checkedSources": ["https://x.com/rasbt", "https://sebastianraschka.com/", "https://magazine.sebastianraschka.com/", "https://github.com/rasbt"] },
+      { "kolId": "eugene-yan", "status": "silent", "checkedSources": ["https://x.com/eugeneyan", "https://eugeneyan.com/", "https://github.com/eugeneyan"] },
+      { "kolId": "hamel-husain", "status": "silent", "checkedSources": ["https://x.com/HamelHusain", "https://hamel.dev/", "https://github.com/hamelsmu"] },
+      { "kolId": "swyx", "status": "silent", "checkedSources": ["https://x.com/swyx", "https://www.swyx.io/", "https://github.com/sw-yx", "https://www.latent.space/"] },
+      { "kolId": "jack-clark", "status": "silent", "checkedSources": ["https://x.com/jackclarkSF", "https://jack-clark.net/", "https://importai.substack.com/"] },
+      { "kolId": "arvind-narayanan", "status": "silent", "checkedSources": ["https://x.com/random_walker", "https://www.cs.princeton.edu/~arvindn/", "https://www.aisnakeoil.com/", "https://github.com/randomwalker"] },
+      { "kolId": "francois-chollet", "status": "silent", "checkedSources": ["https://x.com/fchollet", "https://fchollet.com/", "https://github.com/fchollet"] },
+      { "kolId": "jeremy-howard", "status": "silent", "checkedSources": ["https://x.com/jeremyphoward", "https://jeremy.fast.ai/", "https://www.fast.ai/", "https://github.com/jeremyhoward"] },
+      { "kolId": "andrew-ng", "status": "silent", "checkedSources": ["https://x.com/AndrewYNg", "https://www.andrewng.org/", "https://www.deeplearning.ai/the-batch/"] }
+    ],
+    "candidates": [
+      {
+        "kolId": "simon-willison",
+        "signals": [
+          { "url": "https://simonwillison.net/", "title": "Synthetic fixture source — not a publication", "publishedAt": "2026-01-01T12:00:00+11:00", "kind": "other", "claim": "Synthetic input only; this is not a real publication or claim." }
+        ]
+      }
+    ]
+  },
+  "synthesis": {
+    "title": "AI KOL Field Notes — fixture",
+    "dek": "Synthetic fixture digest for pipeline tests only.",
+    "executiveSummary": ["No real KOL post or claim is represented in this deterministic fixture."],
+    "analyses": [
+      {
+        "kolId": "simon-willison",
+        "signalIds": ["2026-01-02-simon-willison-signal-01"],
+        "headline": "Synthetic fixture signal",
+        "summary": "This record exists only to exercise the deterministic fixture path.",
+        "thesis": "The fixture validates aggregation and analysis without making a real claim.",
+        "whyItMatters": "It proves the pipeline preserves structured signal evidence.",
+        "topics": ["testing", "provenance"],
+        "confidence": "low"
+      }
+    ],
+    "themes": [],
+    "tensions": [],
+    "watchNext": ["Replace the fixture with real primary-source signals before publication."]
+  }
 }

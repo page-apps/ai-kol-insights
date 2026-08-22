@@ -1,13 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI KOL editorial synthesis",
+  "title": "AI KOL signal analysis",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title", "dek", "executiveSummary", "themes", "tensions", "watchNext"],
+  "required": ["title", "dek", "executiveSummary", "analyses", "themes", "tensions", "watchNext"],
   "properties": {
     "title": { "type": "string" },
     "dek": { "type": "string" },
     "executiveSummary": { "type": "array", "items": { "type": "string" } },
+    "analyses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kolId", "signalIds", "headline", "summary", "thesis", "whyItMatters", "topics", "confidence"],
+        "properties": {
+          "kolId": { "type": "string" },
+          "signalIds": { "type": "array", "items": { "type": "string" } },
+          "headline": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "thesis": { "type": "string", "minLength": 1 },
+          "whyItMatters": { "type": "string", "minLength": 1 },
+          "topics": { "type": "array", "items": { "type": "string" } },
+          "confidence": { "enum": ["high", "medium", "low"] }
+        }
+      }
+    },
     "themes": {
       "type": "array",
       "items": {
