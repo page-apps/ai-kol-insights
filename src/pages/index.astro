@@ -7,7 +7,7 @@ import "../styles/global.css";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#17231d" />
+    <meta name="theme-color" content="#f4f0e7" />
     <meta name="description" content="A private daily briefing drawn from trusted voices across AI." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,6 +22,15 @@ import "../styles/global.css";
     <header class="site-header">
       <a class="brand" href="./" aria-label="AI Field Notes home"><img class="brand-mark" src="./icons/icon-192.png" width="36" height="36" alt="" /><span>Field Notes</span></a>
       <div class="header-actions">
+        <label class="theme-toggle" title="Toggle dark theme">
+          <input class="theme-toggle-input" id="theme-toggle" type="checkbox" role="switch" />
+          <span class="sr-only">Use dark theme</span>
+          <span class="theme-toggle-track" aria-hidden="true">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.25" /><path d="M12 2.75v2M12 19.25v2M21.25 12h-2M4.75 12h-2M18.54 5.46l-1.42 1.42M6.88 17.12l-1.42 1.42M18.54 18.54l-1.42-1.42M6.88 6.88 5.46 5.46" /></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 15.1A8.25 8.25 0 0 1 8.9 4a8.25 8.25 0 1 0 11.1 11.1Z" /></svg>
+            <span class="theme-toggle-thumb"></span>
+          </span>
+        </label>
         <div class="connection" data-status data-tone="idle"><span class="status-dot"></span><span><strong data-status-label>Private reader</strong><small data-status-detail>Connect to load the brief</small></span></div>
         <button class="button button-ghost" type="button" data-install hidden>Install app</button>
         <button class="button button-ghost" type="button" data-disconnect hidden>Disconnect</button>
