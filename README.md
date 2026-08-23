@@ -64,15 +64,15 @@ copy `.env.example` to `.env`:
 ```dotenv
 AI_KOL_DATA_REPO=/absolute/path/to/ai-kol-insights-data
 AI_KOL_TIMEZONE=Australia/Sydney
-AI_KOL_RUN_TIME=06:30
+AI_KOL_RUN_TIME=07:00
 AI_KOL_MODEL=gpt-5.6-luna
 AI_KOL_CODEX_TIMEOUT_MS=1200000
 ```
 
 The generator refuses to write when `AI_KOL_DATA_REPO` is relative, inside the
 public project, or already contains a digest for the requested date.
-Each Codex pass has a configurable 20-minute ceiling so an unattended run
-cannot wait indefinitely for a model response.
+Each Codex pass has a configurable 30-minute ceiling so the full-roster
+research pass has time to verify primary sources without waiting indefinitely.
 
 ## Generate and publish
 
@@ -105,10 +105,10 @@ repository.
 
 ## Daily cron
 
-At 06:30 on a host configured to run local jobs, add:
+At 07:00 on a host configured to run local jobs, add:
 
 ```cron
-30 6 * * * /absolute/path/to/ai-kol-insights/scripts/run-daily.sh >> /tmp/ai-kol-insights.log 2>&1
+0 7 * * * /absolute/path/to/ai-kol-insights/scripts/run-daily.sh >> /tmp/ai-kol-insights.log 2>&1
 ```
 
 Codex must already be authenticated for that host account, both checkouts must

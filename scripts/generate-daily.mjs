@@ -17,13 +17,13 @@ const dateArg = args.find((arg) => arg.startsWith("--date="))?.slice(7);
 const timezone = process.env.AI_KOL_TIMEZONE ?? "Australia/Sydney";
 const date = dateArg ?? new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(new Date());
 if (!DATE.test(date)) throw new Error("Use --date=YYYY-MM-DD.");
-const runTime = process.env.AI_KOL_RUN_TIME ?? "06:30";
+const runTime = process.env.AI_KOL_RUN_TIME ?? "07:00";
 if (!/^\d{2}:\d{2}$/.test(runTime) || Number(runTime.slice(0, 2)) > 23 || Number(runTime.slice(3)) > 59) throw new Error("AI_KOL_RUN_TIME must use HH:MM.");
 const fixturePath = args.find((arg) => arg.startsWith("--fixture="))?.slice(10) ?? args.find((arg) => arg.startsWith("--input="))?.slice(8);
 const fixture = Boolean(fixturePath ?? (args.includes("--fixture") || args.includes("--input")));
 const dryRun = args.includes("--dry-run");
 const model = process.env.AI_KOL_MODEL ?? "gpt-5.6-luna";
-const codexTimeoutMs = Number(process.env.AI_KOL_CODEX_TIMEOUT_MS ?? 1200000);
+const codexTimeoutMs = Number(process.env.AI_KOL_CODEX_TIMEOUT_MS ?? 1800000);
 if (!Number.isInteger(codexTimeoutMs) || codexTimeoutMs < 60000) throw new Error("AI_KOL_CODEX_TIMEOUT_MS must be an integer of at least 60000.");
 
 const roster = JSON.parse(await readFile(join(root, "config/kols.json"), "utf8"));
@@ -165,8 +165,32 @@ Collection guidance:
 ${await readFile(join(root, "prompts/editorial.md"), "utf8")}`;
 
 const input = fixture ? JSON.parse(await readFile(resolve(fixturePath ?? join(root, "fixtures/demo-input.json")), "utf8")) : null;
-const researchRaw = fixture ? JSON.stringify(input.research ?? input, null, 2) : await ask(researchPrompt, join(root, "schemas/research.schema.json"));
-const researchResult = fixture ? (input.research ?? input) : parseJson(researchRaw);
+let researchRaw = "";
+let researchResult = null;
+const emptyResearchSummary = { rosterCount: roster.kols.length, checkedCount: 0, candidateCount: 0, signalCount: 0, silentKols: [], rejectedSignalCount: 0, rejectedCandidateCount: 0 };
+async function writeResearchArtifact({ response, rawResponse, validation, summary = emptyResearchSummary }) {
+  if (dryRun) return;
+  await mkdir(researchDir, { recursive: true });
+  const artifact = {
+    schema: "ai-kol-insights/research-artifact/v1",
+    date,
+    window: { start: windowStart.toISOString(), end: windowEnd.toISOString(), timezone },
+    generated: { model, at: new Date().toISOString() },
+    prompt: researchPrompt,
+    rawResponse: rawResponse || "<no Codex response captured>",
+    response,
+    validation: { rejectedSignals: [], rejectedCandidates: [], ...validation },
+    summary,
+  };
+  await writeFile(researchPath, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+}
+try {
+  researchRaw = fixture ? JSON.stringify(input.research ?? input, null, 2) : await ask(researchPrompt, join(root, "schemas/research.schema.json"));
+  researchResult = fixture ? (input.research ?? input) : parseJson(researchRaw);
+} catch (error) {
+  await writeResearchArtifact({ response: researchResult, rawResponse: researchRaw, validation: { status: "failed", error: error instanceof Error ? error.message : String(error) } });
+  throw error;
+}
 
 function validateResearchResult(value) {
   if (!value || typeof value !== "object" || !Array.isArray(value.candidates) || !Array.isArray(value.coverage)) throw new Error("Research pass must return candidates and full roster coverage.");
@@ -178,57 +202,64 @@ function validateResearchResult(value) {
   }
   if (coverage.size !== roster.kols.length) throw new Error(`Research coverage must include all ${roster.kols.length} roster people.`);
   const candidates = new Map();
+  const reportedCandidates = new Set();
+  const rejectedSignals = [];
+  const rejectedCandidates = [];
   const newUrls = new Set(usedUrls);
   for (const candidate of value.candidates) {
     const person = people.get(candidate?.kolId);
-    if (!person || candidates.has(candidate.kolId) || !Array.isArray(candidate.signals) || candidate.signals.length === 0) throw new Error("Research candidates must contain one non-empty signal group per active roster person.");
-    const signals = candidate.signals.map((signal, index) => {
-      const url = normaliseUrl(signal?.url);
-      const publishedAt = String(signal?.publishedAt ?? "");
-      if (!url || !/^https:\/\//.test(url) || !text(signal?.title) || !ISO_WITH_ZONE.test(publishedAt) || !sourceKinds.has(signal?.kind) || !text(signal?.claim)) throw new Error(`Research signal ${person.id} #${index + 1} is incomplete.`);
-      if (!isApprovedPrimarySource(url, person)) throw new Error(`Research signal ${person.id} #${index + 1} does not use an approved primary source.`);
-      const timestamp = Date.parse(publishedAt);
-      if (timestamp < windowStart.getTime() || timestamp >= windowEnd.getTime()) throw new Error(`Research signal ${person.id} #${index + 1} is outside the exact window.`);
-      if (newUrls.has(url)) throw new Error(`Research signal ${person.id} repeats source URL ${url}.`);
-      newUrls.add(url);
-      return { id: `${date}-${person.id}-signal-${String(index + 1).padStart(2, "0")}`, url, title: String(signal.title).trim(), publishedAt, kind: signal.kind, claim: String(signal.claim).trim() };
-    });
-    candidates.set(candidate.kolId, { person, signals });
+    if (!person || reportedCandidates.has(candidate?.kolId) || !Array.isArray(candidate?.signals) || candidate.signals.length === 0) throw new Error("Research candidates must contain one non-empty signal group per active roster person.");
+    reportedCandidates.add(candidate.kolId);
+    const signals = [];
+    for (const [index, signal] of candidate.signals.entries()) {
+      try {
+        const url = normaliseUrl(signal?.url);
+        const publishedAt = String(signal?.publishedAt ?? "");
+        if (!url || !/^https:\/\//.test(url) || !text(signal?.title) || !ISO_WITH_ZONE.test(publishedAt) || !sourceKinds.has(signal?.kind) || !text(signal?.claim)) throw new Error(`Research signal ${person.id} #${index + 1} is incomplete.`);
+        if (!isApprovedPrimarySource(url, person)) throw new Error(`Research signal ${person.id} #${index + 1} does not use an approved primary source.`);
+        const timestamp = Date.parse(publishedAt);
+        if (timestamp < windowStart.getTime() || timestamp >= windowEnd.getTime()) throw new Error(`Research signal ${person.id} #${index + 1} is outside the exact window.`);
+        if (newUrls.has(url)) throw new Error(`Research signal ${person.id} repeats source URL ${url}.`);
+        newUrls.add(url);
+        signals.push({ id: `${date}-${person.id}-signal-${String(index + 1).padStart(2, "0")}`, url, title: String(signal.title).trim(), publishedAt, kind: signal.kind, claim: String(signal.claim).trim() });
+      } catch (error) {
+        rejectedSignals.push({ kolId: person.id, signalNumber: index + 1, reason: error instanceof Error ? error.message : String(error), signal });
+      }
+    }
+    if (signals.length) candidates.set(candidate.kolId, { person, signals });
+    else rejectedCandidates.push({ kolId: person.id, reason: "All reported signals were rejected during local validation." });
   }
   for (const person of roster.kols) {
     const check = coverage.get(person.id);
-    const hasCandidate = candidates.has(person.id);
-    if ((check.status === "signals") !== hasCandidate) throw new Error(`Research coverage disagrees with candidates for ${person.id}.`);
+    if ((check.status === "signals") !== reportedCandidates.has(person.id)) throw new Error(`Research coverage disagrees with candidates for ${person.id}.`);
     if (check.status === "silent" && check.checkedSources.length === 0) throw new Error(`Silent KOL ${person.id} must still record checked sources.`);
   }
   return {
     coverage: roster.kols.map((person) => coverage.get(person.id)),
     groups: roster.kols.filter((person) => candidates.has(person.id)).map((person) => ({ person, signals: candidates.get(person.id).signals })),
     urls: newUrls,
+    rejectedSignals,
+    rejectedCandidates,
   };
 }
 
-const research = validateResearchResult(researchResult);
-const researchArtifact = {
-  schema: "ai-kol-insights/research-artifact/v1",
-  date,
-  window: { start: windowStart.toISOString(), end: windowEnd.toISOString(), timezone },
-  generated: { model, at: new Date().toISOString() },
-  prompt: researchPrompt,
-  rawResponse: researchRaw,
-  response: researchResult,
-  summary: {
-    rosterCount: roster.kols.length,
-    checkedCount: research.coverage.length,
-    candidateCount: research.groups.length,
-    signalCount: research.groups.reduce((count, group) => count + group.signals.length, 0),
-    silentKols: research.coverage.filter((item) => item.status === "silent").map((item) => item.kolId),
-  },
-};
-if (!dryRun) {
-  await mkdir(researchDir, { recursive: true });
-  await writeFile(researchPath, `${JSON.stringify(researchArtifact, null, 2)}\n`, "utf8");
+let research;
+try {
+  research = validateResearchResult(researchResult);
+} catch (error) {
+  await writeResearchArtifact({ response: researchResult, rawResponse: researchRaw, validation: { status: "failed", error: error instanceof Error ? error.message : String(error) } });
+  throw error;
 }
+const researchSummary = {
+  rosterCount: roster.kols.length,
+  checkedCount: research.coverage.length,
+  candidateCount: research.groups.length,
+  signalCount: research.groups.reduce((count, group) => count + group.signals.length, 0),
+  silentKols: research.coverage.filter((item) => item.status === "silent").map((item) => item.kolId),
+  rejectedSignalCount: research.rejectedSignals.length,
+  rejectedCandidateCount: research.rejectedCandidates.length,
+};
+await writeResearchArtifact({ response: researchResult, rawResponse: researchRaw, validation: { status: "passed", rejectedSignals: research.rejectedSignals, rejectedCandidates: research.rejectedCandidates }, summary: researchSummary });
 
 const synthesisInput = research.groups.map(({ person, signals }, index) => ({
   kolId: person.id,
@@ -327,7 +358,7 @@ index.latestDate = index.digests[0]?.date ?? null;
 index.updatedAt = generatedAt;
 
 if (dryRun) {
-  console.log(JSON.stringify({ digest, index, researchSummary: researchArtifact.summary }, null, 2));
+  console.log(JSON.stringify({ digest, index, researchSummary }, null, 2));
 } else {
   await mkdir(join(dataRoot, "data/digests"), { recursive: true });
   const stagingRoot = join(dataRoot, "data", `.${date}.staging`);
